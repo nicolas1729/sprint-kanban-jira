@@ -11,6 +11,14 @@ Chaque feature a : titre, type, epic, points de complexité, version de spec, ve
 - Sur chaque carte : barre de progression (terminés / total) et une pastille par ticket, colorée selon la catégorie de statut Jira (gris = à faire, bleu = en cours, vert barré = terminé, rouge = introuvable, pointillé = jamais vérifié). Un clic ouvre le ticket dans Jira.
 - La vue **Epics** affiche aussi les tickets et leur avancement.
 
+## Graphiques
+
+L'onglet **Graphiques** présente un **burn-up** global puis un par type de feature, sur les sprints affichés, avec un tableau récapitulatif :
+
+- **Périmètre** : total des points des features du type, backlog compris (valeur actuelle : l'application ne garde pas d'historique).
+- **Planifié** : points cumulés des features placées dans un sprint ≤ n.
+- **Réalisé** : points cumulés des features dont tous les tickets Jira sont terminés, comptés au sprint où le dernier ticket a été résolu (champ Jira `resolutiondate`). Une feature sans ticket n'est jamais comptée comme réalisée ; si la date de résolution est inconnue (tickets vérifiés avant cette version), le sprint planifié est utilisé jusqu'à la prochaine actualisation.
+
 ### Connexion (Jira Server / Data Center)
 
 Onglet **Configuration** (aussi accessible par le bouton **⚙** à côté de *Statuts Jira*) :
@@ -27,7 +35,7 @@ Onglet **Configuration** (aussi accessible par le bouton **⚙** à côté de *S
     Il écoute sur `http://127.0.0.1:8787`, n'accepte que les requêtes `GET` de recherche / lecture de ticket, et seulement depuis les origines autorisées (`ALLOWED_ORIGINS`, par défaut GitHub Pages et le serveur de dev). Variables facultatives : `JIRA_TOKEN` (le proxy porte le jeton à la place du navigateur), `PORT`, `NODE_EXTRA_CA_CERTS` (certificat d'une autorité interne).
   - **Direct** : possible si l'administrateur Jira ajoute l'origine de l'application à la liste blanche CORS de Jira. L'origine de Jira doit aussi être autorisée par la CSP de la page : définir la variable de dépôt GitHub `JIRA_ORIGINS` (ex. `https://jira.mon-entreprise.fr`), lue au build sous le nom `VITE_JIRA_ORIGINS`.
 
-Requêtes utilisées : `GET /rest/api/2/search?jql=key in (…)` (par lots de 50, `validateQuery=warn`), `GET /rest/api/2/issue/{clé}` en repli, `GET /rest/api/2/myself` pour le test de connexion.
+Requêtes utilisées : `GET /rest/api/2/search?jql=key in (…)&fields=summary,status,assignee,resolutiondate` (par lots de 50, `validateQuery=warn`), `GET /rest/api/2/issue/{clé}` en repli, `GET /rest/api/2/myself` pour le test de connexion.
 
 ## Compatibilité avec la version 1
 

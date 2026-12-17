@@ -6,6 +6,7 @@ import { fr as coreFr } from '@svar-ui/core-locales';
 
 import FeatureCard from './FeatureCard.jsx';
 import EpicsView from './EpicsView.jsx';
+import ChartsView from './ChartsView.jsx';
 import JiraSettings from './JiraSettings.jsx';
 import TicketsField from './TicketsField.jsx';
 import { JiraContext, fetchTickets, isConfigured, loadSettings, saveSettings } from './jira.js';
@@ -371,6 +372,7 @@ function Board() {
           {[
             ['kanban', 'Kanban'],
             ['epics', `Epics (${epics.length})`],
+            ['charts', 'Graphiques'],
             ['config', 'Configuration'],
           ].map(([id, label]) => (
             <button
@@ -418,7 +420,7 @@ function Board() {
             </span>
           )}
         </div>
-        <div className="app-legend" role="group" aria-label="Filtrer par type" hidden={tab === 'config'}>
+        <div className="app-legend" role="group" aria-label="Filtrer par type" hidden={tab === 'config' || tab === 'charts'}>
           <span className="app-legend-title">Filtrer :</span>
           {[...FEATURE_TYPES, NO_TYPE].map((t) => (
             <button
@@ -487,6 +489,7 @@ function Board() {
           onAddFeature={addFeatureToEpic}
         />
       )}
+      {tab === 'charts' && <ChartsView cards={cards} range={range} current={current} />}
       {tab === 'config' && <JiraSettings settings={jiraSettings} onSave={saveJiraSettings} />}
       {api && (
         <Editor

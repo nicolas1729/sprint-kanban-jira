@@ -37,7 +37,7 @@ export function normalizeTickets(list) {
     seen.add(key);
     const ticket = { key };
     if (t && typeof t === 'object') {
-      for (const f of ['summary', 'status', 'category', 'assignee', 'checkedAt', 'error']) {
+      for (const f of ['summary', 'status', 'category', 'assignee', 'resolvedAt', 'checkedAt', 'error']) {
         if (t[f]) ticket[f] = str(t[f]);
       }
     }

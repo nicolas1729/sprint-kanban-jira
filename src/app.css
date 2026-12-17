@@ -792,3 +792,240 @@ a.tk-done.tk:hover {
   color: #2e7d32;
   font-size: 13px;
 }
+
+/* ---------- Page Graphiques ---------- */
+.charts {
+  --viz-ink: #1f2330;
+  --viz-muted: #6b7183;
+  --viz-grid: #e6e8ee;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.charts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.charts-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #1f2330;
+}
+
+.charts-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: #3a3f4d;
+}
+
+.charts-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.charts-legend-note {
+  color: #6b7183;
+}
+
+.charts-help {
+  max-width: 900px;
+  margin: 0;
+  color: #5f6577;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 14px;
+}
+
+.chart-panel {
+  padding: 12px 14px 8px;
+  border: 1px solid #e0e3eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.chart-panel.wide {
+  grid-column: 1 / -1;
+}
+
+.chart-panel header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 4px;
+}
+
+.chart-panel h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  color: #1f2330;
+}
+
+.chart-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.chart-panel h3 .chart-swatch {
+  margin-right: 0;
+}
+
+.chart-kpi {
+  font-size: 13px;
+  color: #1f2330;
+}
+
+.chart-sub {
+  font-size: 12px;
+  color: #6b7183;
+}
+
+.burnup {
+  position: relative;
+}
+
+.chart-panel.wide .burnup svg {
+  max-height: 320px;
+}
+
+.burnup svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.burnup-grid line {
+  stroke: var(--viz-grid);
+  stroke-width: 1;
+}
+
+.burnup-grid text,
+.burnup-axis {
+  fill: var(--viz-muted);
+  font-size: 11px;
+}
+
+.burnup-now line {
+  stroke: #c1c7d0;
+  stroke-width: 1;
+}
+
+.burnup-axis.current {
+  fill: var(--viz-ink);
+  font-weight: 600;
+}
+
+.burnup-area {
+  fill: var(--series);
+  opacity: 0.1;
+}
+
+.burnup-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.burnup-label {
+  fill: var(--viz-muted);
+  font-size: 11px;
+}
+
+.burnup-label-value {
+  fill: var(--viz-ink);
+  font-weight: 600;
+}
+
+.burnup-hover line {
+  stroke: var(--viz-muted);
+  stroke-width: 1;
+}
+
+.burnup-hover circle {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.burnup-tip {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 150px;
+  margin-left: 12px;
+  padding: 8px 10px;
+  border: 1px solid #e0e3eb;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  color: #1f2330;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.burnup-tip.left {
+  transform: translateX(calc(-100% - 24px));
+}
+
+.burnup-tip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #5f6577;
+}
+
+.burnup-tip i {
+  width: 14px;
+  border-top-width: 2px;
+}
+
+.burnup-tip em {
+  margin-left: auto;
+  padding-left: 10px;
+  color: #1f2330;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.charts-table .charts-total td {
+  font-weight: 600;
+}
+
+.charts-table tbody tr {
+  cursor: default;
+}
+
+@media (max-width: 520px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}

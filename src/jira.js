@@ -106,7 +106,7 @@ export async function testConnection(s) {
   return me?.displayName || me?.name || 'utilisateur inconnu';
 }
 
-const FIELDS = 'summary,status,assignee';
+const FIELDS = 'summary,status,assignee,resolutiondate';
 const BATCH = 50;
 
 function toInfo(issue) {
@@ -116,6 +116,8 @@ function toInfo(issue) {
     status: f.status?.name || '',
     category: f.status?.statusCategory?.key || '',
     assignee: f.assignee?.displayName || '',
+    // Date de résolution (sert au burn-up) ; « +0100 » → « +01:00 » pour tous les navigateurs.
+    resolvedAt: (f.resolutiondate || '').replace(/([+-]\d{2})(\d{2})$/, '$1:$2'),
   };
 }
 
