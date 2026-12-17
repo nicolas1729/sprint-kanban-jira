@@ -8,9 +8,10 @@ import FeatureCard from './FeatureCard.jsx';
 import EpicsView from './EpicsView.jsx';
 import ChartsView from './ChartsView.jsx';
 import JiraSettings from './JiraSettings.jsx';
+import TicketDetail from './TicketDetail.jsx';
 import TicketsField from './TicketsField.jsx';
-import { JiraContext, fetchTickets, isConfigured, loadSettings, saveSettings } from './jira.js';
-import { applyResults, normalizeTickets, sameTickets, ticketProgress } from './tickets.js';
+import { JiraContext, fetchTickets, forgetDetectedFields, isConfigured, loadSettings, saveSettings } from './jira.js';
+import { applyResults, normalizeTickets, sameTickets, ticketPoints, ticketProgress } from './tickets.js';
 import { EpicsContext } from './epics.js';
 import { FEATURE_TYPES, NO_TYPE } from './types.js';
 import { BACKLOG, sprintAt, sprintDates, sprintId } from './sprints.js';
@@ -141,9 +142,10 @@ function Board() {
   // Jira : réglages de connexion et dernière interrogation.
   const [jiraSettings, setJiraSettings] = useState(loadSettings);
   const [jiraSync, setJiraSync] = useState({ busy: false });
+  const [openedTicket, setOpenedTicket] = useState(null);
   const query = useCallback((keys) => fetchTickets(jiraSettings, keys), [jiraSettings]);
   const jira = useMemo(
-    () => ({ settings: jiraSettings, query }),
+    () => ({ settings: jiraSettings, query, openTicket: setOpenedTicket }),
     [jiraSettings, query],
   );
 
@@ -172,6 +174,11 @@ function Board() {
       for (const f of NUMERIC_FIELDS) if (f in ev.card) ev.card[f] = toNumber(ev.card[f]);
       if (ev.card.epic === NO_EPIC_ID) ev.card.epic = '';
       if ('tickets' in ev.card) ev.card.tickets = normalizeTickets(ev.card.tickets);
+      // Points de complexité = somme des points des tickets Jira, dès qu'au moins un en a.
+      const tickets =
+        'tickets' in ev.card ? ev.card.tickets : kanban.getCards().find((c) => c.id === ev.id)?.tickets;
+      const sum = ticketPoints(tickets);
+      if (sum != null) ev.card.points = sum;
     });
     const sync = () => setCards(kanban.getCards().map(cleanCard));
     for (const a of ['add-card', 'update-card', 'move-card', 'delete-card', 'duplicate-card']) {
@@ -276,6 +283,7 @@ function Board() {
 
   function saveJiraSettings(next) {
     saveSettings(next);
+    forgetDetectedFields();
     setJiraSettings(next);
   }
 
@@ -491,6 +499,9 @@ function Board() {
       )}
       {tab === 'charts' && <ChartsView cards={cards} range={range} current={current} />}
       {tab === 'config' && <JiraSettings settings={jiraSettings} onSave={saveJiraSettings} />}
+      {openedTicket && (
+        <TicketDetail ticket={openedTicket} settings={jiraSettings} onClose={() => setOpenedTicket(null)} />
+      )}
       {api && (
         <Editor
           api={api}

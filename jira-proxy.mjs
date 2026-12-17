@@ -36,7 +36,7 @@ if (!/^https?:\/\/[^/]+/.test(JIRA_URL)) {
 }
 
 // Seules ces lectures sont relayées (aucune écriture possible dans Jira).
-const ALLOWED_PATHS = [/^\/rest\/api\/2\/search$/, /^\/rest\/api\/2\/issue\/[A-Za-z0-9_]+-\d+$/, /^\/rest\/api\/2\/myself$/];
+const ALLOWED_PATHS = [/^\/rest\/api\/2\/search$/, /^\/rest\/api\/2\/issue\/[A-Za-z0-9_]+-\d+$/, /^\/rest\/api\/2\/myself$/, /^\/rest\/api\/2\/field$/];
 
 function cors(req, res) {
   const origin = req.headers.origin;

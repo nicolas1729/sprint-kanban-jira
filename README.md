@@ -8,8 +8,13 @@ Chaque feature a : titre, type, epic, points de complexité, version de spec, ve
 
 - Dans l'éditeur d'une feature, champ **Tickets Jira** : saisir ou coller des clés (`PROJ-123, PROJ-124`) ou des URL Jira, puis **↻ Vérifier** pour lire leur état.
 - Dans l'en-tête, **↻ Statuts Jira** actualise les tickets de toutes les features.
-- Sur chaque carte : barre de progression (terminés / total) et une pastille par ticket, colorée selon la catégorie de statut Jira (gris = à faire, bleu = en cours, vert barré = terminé, rouge = introuvable, pointillé = jamais vérifié). Un clic ouvre le ticket dans Jira.
+- Sur chaque carte : barre de progression (terminés / total) et une pastille par ticket avec sa clé, son **état** et ses **points de complexité**, colorée selon la catégorie de statut Jira (gris = à faire, bleu = en cours, vert = terminé avec clé barrée, rouge = introuvable, pointillé = jamais vérifié).
+- Dans l'éditeur, chaque ticket affiche aussi son résumé et son **sprint** Jira.
+- **Un clic sur un ticket ouvre sa fiche** : état, points, assigné, sprint affecté, priorité, rapporteur, date de résolution et **description** (lue dans Jira à l'ouverture, non stockée). Ctrl-clic ouvre directement le ticket dans Jira.
+- **Points de complexité de la feature = somme des points des tickets Jira**, dès qu'au moins un ticket a des points : la valeur est recalculée à chaque actualisation et à l'enregistrement de la feature (une saisie manuelle est alors remplacée). Sans points dans Jira, la saisie manuelle est conservée.
 - La vue **Epics** affiche aussi les tickets et leur avancement.
+
+Les points (« Story Points ») et le sprint sont des champs personnalisés dont l'identifiant varie selon les Jira : ils sont détectés automatiquement via `/rest/api/2/field`, ou peuvent être forcés dans **Configuration → Champs Jira** (ex. `customfield_10002`).
 
 ## Graphiques
 
@@ -35,7 +40,9 @@ Onglet **Configuration** (aussi accessible par le bouton **⚙** à côté de *S
     Il écoute sur `http://127.0.0.1:8787`, n'accepte que les requêtes `GET` de recherche / lecture de ticket, et seulement depuis les origines autorisées (`ALLOWED_ORIGINS`, par défaut GitHub Pages et le serveur de dev). Variables facultatives : `JIRA_TOKEN` (le proxy porte le jeton à la place du navigateur), `PORT`, `NODE_EXTRA_CA_CERTS` (certificat d'une autorité interne).
   - **Direct** : possible si l'administrateur Jira ajoute l'origine de l'application à la liste blanche CORS de Jira. L'origine de Jira doit aussi être autorisée par la CSP de la page : définir la variable de dépôt GitHub `JIRA_ORIGINS` (ex. `https://jira.mon-entreprise.fr`), lue au build sous le nom `VITE_JIRA_ORIGINS`.
 
-Requêtes utilisées : `GET /rest/api/2/search?jql=key in (…)&fields=summary,status,assignee,resolutiondate` (par lots de 50, `validateQuery=warn`), `GET /rest/api/2/issue/{clé}` en repli, `GET /rest/api/2/myself` pour le test de connexion.
+Requêtes utilisées (lecture seule) : `GET /rest/api/2/search?jql=key in (…)&fields=summary,status,assignee,resolutiondate,<points>,<sprint>` (par lots de 50, `validateQuery=warn`), `GET /rest/api/2/issue/{clé}` en repli et pour la fiche d'un ticket (avec la description), `GET /rest/api/2/field` pour détecter les champs points et sprint, `GET /rest/api/2/myself` pour le test de connexion.
+
+> Après une mise à jour de l'application, **relancez le proxy** (`npm run proxy -- …`) depuis une copie à jour du dépôt : il doit autoriser les nouvelles requêtes (ex. `/rest/api/2/field`).
 
 ## Compatibilité avec la version 1
 

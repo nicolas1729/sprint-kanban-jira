@@ -1,5 +1,5 @@
 // Tickets Jira rattachés à une feature.
-// Un ticket = { key, summary, status, category, assignee, checkedAt, error } ;
+// Un ticket = { key, summary, status, category, assignee, points, sprint, resolvedAt, checkedAt, error } ;
 // seul `key` est saisi, le reste vient de la dernière interrogation de Jira.
 
 // Catégories de statut Jira (champ status.statusCategory.key).
@@ -37,7 +37,7 @@ export function normalizeTickets(list) {
     seen.add(key);
     const ticket = { key };
     if (t && typeof t === 'object') {
-      for (const f of ['summary', 'status', 'category', 'assignee', 'resolvedAt', 'checkedAt', 'error']) {
+      for (const f of ['summary', 'status', 'category', 'assignee', 'points', 'sprint', 'resolvedAt', 'checkedAt', 'error']) {
         if (t[f]) ticket[f] = str(t[f]);
       }
     }
@@ -59,7 +59,9 @@ export function ticketTitle(t) {
   const lines = [t.key];
   if (t.summary) lines.push(t.summary);
   lines.push(`Statut : ${ticketState(t).label}`);
+  if (hasPoints(t)) lines.push(`Points : ${t.points}`);
   if (t.assignee) lines.push(`Assigné : ${t.assignee}`);
+  if (t.sprint) lines.push(`Sprint : ${t.sprint}`);
   if (t.checkedAt) lines.push(`Vérifié le ${new Date(t.checkedAt).toLocaleString('fr-FR')}`);
   return lines.join('\n');
 }
@@ -78,6 +80,18 @@ export function applyResults(tickets, results, checkedAt) {
     for (const [k, v] of Object.entries(r)) if (v) next[k] = v;
     return next;
   });
+}
+
+export function hasPoints(t) {
+  return !t.error && t.points !== undefined && t.points !== '' && Number.isFinite(Number(t.points));
+}
+
+// Somme des points Jira des tickets, ou null si aucun ticket n'a de points
+// (la feature garde alors ses points saisis à la main).
+export function ticketPoints(tickets = []) {
+  const withPoints = tickets.filter(hasPoints);
+  if (!withPoints.length) return null;
+  return Math.round(withPoints.reduce((s, t) => s + Number(t.points), 0) * 100) / 100;
 }
 
 export function sameTickets(a = [], b = []) {

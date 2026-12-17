@@ -1029,3 +1029,188 @@ a.tk-done.tk:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Points, sprint et fiche des tickets ---------- */
+.tk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.tk-chip-status {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.tk-done .tk-chip-status,
+.tk-done .tk-pts {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.tk-pts {
+  min-width: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 75%);
+  color: #1f2330;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+
+.tk-rows li {
+  grid-template-columns: auto minmax(0, 1fr) auto 48px minmax(0, 90px) auto;
+}
+
+.tk-row-pts {
+  color: #1f2330;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tk-row-sprint {
+  overflow: hidden;
+  color: #5f6577;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-foot {
+  flex-wrap: wrap;
+}
+
+.tk-sum {
+  color: #3a3f4d;
+  font-size: 12px;
+}
+
+.config-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.config-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 400;
+}
+
+.config-fields input {
+  width: 170px;
+  padding: 6px 8px;
+  border: 1px solid #cdd1dc;
+  border-radius: 4px;
+  font: inherit;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+/* Fiche d'un ticket : au-dessus de l'éditeur de feature. */
+.tk-detail-backdrop {
+  z-index: 3000;
+}
+
+.tk-detail {
+  width: min(640px, 100%);
+}
+
+.tk-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-detail-head .tk {
+  font-size: 12px;
+  line-height: 20px;
+  cursor: default;
+}
+
+.tk-detail-type {
+  color: #5f6577;
+  font-size: 12px;
+}
+
+.tk-detail-close {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: #7a8090;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tk-detail h2 {
+  margin: -4px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.tk-detail-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 7px 18px;
+  margin: 0;
+}
+
+.tk-detail-grid dt {
+  color: #5f6577;
+}
+
+.tk-detail-grid dd {
+  margin: 0;
+  color: #1f2330;
+}
+
+.tk-detail-grid em,
+.tk-detail-muted {
+  color: #7a8090;
+  font-style: normal;
+}
+
+.tk-detail-desc h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.tk-detail-desc p {
+  margin: 0;
+}
+
+.tk-detail-text {
+  max-height: 280px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid #e6e8ee;
+  border-radius: 6px;
+  background: #f9fafc;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tk-detail-link {
+  align-self: center;
+  color: #3367d6;
+  font-size: 13px;
+}
+
+/* Ticket terminé : seule la clé est barrée (pas l'état ni les points). */
+.tk-done.tk,
+a.tk-done.tk:hover {
+  text-decoration: none;
+}
+
+.tk-done .tk-key {
+  text-decoration: line-through;
+}

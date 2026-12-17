@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@svar-ui/react-core';
 
-import { DEFAULT_PROXY, isConfigured, testConnection } from './jira.js';
+import { DEFAULT_PROXY, detectFields, isConfigured, testConnection } from './jira.js';
 
 // Page « Configuration » : connexion à Jira Server / Data Center.
 export default function JiraSettings({ settings, onSave }) {
@@ -16,6 +16,18 @@ export default function JiraSettings({ settings, onSave }) {
     setTest(null);
     setSavedAt(null);
   };
+
+  async function runDetect() {
+    setTest({ busy: true });
+    try {
+      const f = await detectFields(s);
+      setTest({
+        ok: `Points de complexité : ${f.points || 'non trouvé'} · Sprint : ${f.sprint || 'non trouvé'}.`,
+      });
+    } catch (e) {
+      setTest({ error: e.message || String(e) });
+    }
+  }
 
   async function runTest() {
     setTest({ busy: true });
@@ -107,6 +119,36 @@ export default function JiraSettings({ settings, onSave }) {
               (liste blanche CORS).
             </span>
           </label>
+        </fieldset>
+
+        <fieldset className="dlg-field">
+          <legend>Champs Jira</legend>
+          <small>
+            Les points de complexité (« Story Points ») et le sprint sont des champs personnalisés dont l'identifiant
+            varie selon les Jira. Laissez vide pour la détection automatique, ou indiquez l'identifiant (ex.{' '}
+            <code>customfield_10002</code>).
+          </small>
+          <div className="config-fields">
+            <label>
+              Story Points
+              <input
+                value={s.pointsField}
+                placeholder="automatique"
+                onChange={(e) => set({ pointsField: e.target.value })}
+              />
+            </label>
+            <label>
+              Sprint
+              <input
+                value={s.sprintField}
+                placeholder="automatique"
+                onChange={(e) => set({ sprintField: e.target.value })}
+              />
+            </label>
+            <Button onClick={runDetect} disabled={test?.busy}>
+              Détecter
+            </Button>
+          </div>
         </fieldset>
 
         {test && (

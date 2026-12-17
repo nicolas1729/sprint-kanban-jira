@@ -110,7 +110,7 @@ function EpicSection({ epic, cards, onRename, onDelete, onOpen, onAddFeature }) 
                   <td className="num">{c.daysSpent}</td>
                   <td className="epic-tickets">
                     <TicketProgress tickets={c.tickets} />
-                    <TicketChips tickets={c.tickets} />
+                    <TicketChips tickets={c.tickets} showStatus />
                   </td>
                 </tr>
               );

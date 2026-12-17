@@ -1,20 +1,59 @@
+import { useEffect, useRef } from 'react';
+
 import { browseUrl, useJira } from './jira.js';
-import { ticketProgress, ticketState, ticketTitle } from './tickets.js';
+import { hasPoints, ticketProgress, ticketState, ticketTitle } from './tickets.js';
 
-// Empêche le clic sur un lien d'ouvrir l'éditeur ou de démarrer un glisser-déposer de la carte.
-const stop = (e) => e.stopPropagation();
+// Le Kanban écoute les événements DOM natifs : pour qu'un clic sur un ticket n'ouvre pas
+// l'éditeur de la carte ni ne démarre un glisser-déposer, on les arrête sur l'élément lui-même
+// (le stopPropagation de React arriverait trop tard). Le clic est donc géré ici, en natif.
+function useNativeClick(onClick) {
+  const ref = useRef(null);
+  const handler = useRef(onClick);
+  handler.current = onClick;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const stop = (e) => e.stopPropagation();
+    const click = (e) => {
+      e.stopPropagation();
+      handler.current(e);
+    };
+    const events = ['dblclick', 'mousedown', 'pointerdown', 'touchstart'];
+    for (const ev of events) el.addEventListener(ev, stop);
+    el.addEventListener('click', click);
+    return () => {
+      for (const ev of events) el.removeEventListener(ev, stop);
+      el.removeEventListener('click', click);
+    };
+  }, []);
+  return ref;
+}
 
-export function TicketChip({ ticket }) {
-  const { settings } = useJira();
+// Pastille d'un ticket : clé, points ; couleur = état. Un clic ouvre sa fiche
+// (Ctrl/Cmd-clic ou clic molette : ouverture directe dans Jira).
+export function TicketChip({ ticket, showStatus = false }) {
+  const { settings, openTicket } = useJira();
   const state = ticketState(ticket);
-  const href = browseUrl(settings, ticket.key);
-  const props = { className: `tk ${state.css}`, title: ticketTitle(ticket) };
-  return href ? (
-    <a {...props} href={href} target="_blank" rel="noreferrer noopener" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
-      {ticket.key}
+  const href = browseUrl(settings, ticket.key) || undefined;
+  const ref = useNativeClick((e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !openTicket) return; // lien direct vers Jira
+    e.preventDefault();
+    openTicket(ticket);
+  });
+  return (
+    <a
+      ref={ref}
+      className={`tk ${state.css}`}
+      title={`${ticketTitle(ticket)}\n\nCliquer pour la fiche du ticket`}
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      role="button"
+    >
+      <span className="tk-key">{ticket.key}</span>
+      {showStatus && <span className="tk-chip-status">{state.label}</span>}
+      {hasPoints(ticket) && <span className="tk-pts">{ticket.points}</span>}
     </a>
-  ) : (
-    <span {...props}>{ticket.key}</span>
   );
 }
 
@@ -46,14 +85,14 @@ export function TicketProgress({ tickets }) {
 
 const MAX_CHIPS = 8;
 
-export default function TicketChips({ tickets }) {
+export default function TicketChips({ tickets, showStatus = false }) {
   if (!tickets?.length) return null;
   const shown = tickets.slice(0, MAX_CHIPS);
   const rest = tickets.length - shown.length;
   return (
     <div className="tk-list">
       {shown.map((t) => (
-        <TicketChip key={t.key} ticket={t} />
+        <TicketChip key={t.key} ticket={t} showStatus={showStatus} />
       ))}
       {rest > 0 && (
         <span className="tk tk-more" title={tickets.slice(MAX_CHIPS).map((t) => t.key).join(', ')}>

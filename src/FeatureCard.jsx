@@ -32,7 +32,7 @@ export default function FeatureCard({ card }) {
         </span>
         <TicketProgress tickets={card.tickets} />
       </div>
-      <TicketChips tickets={card.tickets} />
+      <TicketChips tickets={card.tickets} showStatus />
     </div>
   );
 }

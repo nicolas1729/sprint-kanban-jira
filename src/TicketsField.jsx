@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@svar-ui/react-core';
 
 import { isConfigured, useJira } from './jira.js';
-import { applyResults, normalizeTickets, parseKeys, ticketState } from './tickets.js';
+import { applyResults, hasPoints, normalizeTickets, parseKeys, ticketPoints, ticketState } from './tickets.js';
 import { TicketChip, TicketProgress } from './TicketChips.jsx';
 
 // Champ de l'éditeur de feature : liste des tickets Jira, ajout / retrait, vérification.
@@ -14,6 +14,7 @@ export default function TicketsField({ value, onChange }) {
   const [message, setMessage] = useState('');
 
   const set = (next) => onChange?.({ value: next });
+  const sum = ticketPoints(tickets);
 
   function add() {
     const keys = parseKeys(draft);
@@ -54,6 +55,12 @@ export default function TicketsField({ value, onChange }) {
                 {t.summary || <em>—</em>}
               </span>
               <span className={`tk-status ${ticketState(t).css}`}>{ticketState(t).label}</span>
+              <span className="tk-row-pts" title="Points de complexité Jira">
+                {hasPoints(t) ? `${t.points} pts` : '—'}
+              </span>
+              <span className="tk-row-sprint" title={t.sprint ? `Sprint Jira : ${t.sprint}` : 'Aucun sprint Jira'}>
+                {t.sprint || '—'}
+              </span>
               <button
                 type="button"
                 className="tk-remove"
@@ -96,6 +103,11 @@ export default function TicketsField({ value, onChange }) {
       </div>
       <div className="tk-foot">
         <TicketProgress tickets={tickets} />
+        {sum != null && (
+          <span className="tk-sum" title="Somme des points des tickets Jira">
+            Σ <b>{sum} pts</b> Jira : reportés dans « Points de complexité » à l'enregistrement
+          </span>
+        )}
         {message && <span className="tk-message">{message}</span>}
       </div>
     </div>
