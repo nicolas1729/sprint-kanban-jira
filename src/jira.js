@@ -56,7 +56,8 @@ export function saveSettings(s) {
 const trimUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
 
 export function isConfigured(s) {
-  return s.mode === 'proxy' ? !!trimUrl(s.proxyUrl) : !!trimUrl(s.baseUrl);
+  // L'adresse de Jira est toujours requise (liens vers les tickets) ; le proxy a une adresse par défaut.
+  return !!trimUrl(s.baseUrl);
 }
 
 export function browseUrl(s, key) {
@@ -159,7 +160,7 @@ export async function fetchTickets(s, keys, onProgress) {
 }
 
 // Fournit aux cartes et à l'éditeur les réglages et l'interrogation de Jira.
-export const JiraContext = createContext({ settings: DEFAULT_SETTINGS, refresh: null });
+export const JiraContext = createContext({ settings: DEFAULT_SETTINGS, query: null });
 
 export function useJira() {
   return useContext(JiraContext);

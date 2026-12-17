@@ -13,9 +13,9 @@ Chaque feature a : titre, type, epic, points de complexité, version de spec, ve
 
 ### Connexion (Jira Server / Data Center)
 
-Bouton **⚙** à côté de *Statuts Jira* :
+Onglet **Configuration** (aussi accessible par le bouton **⚙** à côté de *Statuts Jira*) :
 
-- **URL de Jira** (ex. `https://jira.mon-entreprise.fr`).
+- **Adresse de Jira** (ex. `https://jira.mon-entreprise.fr`), obligatoire.
 - **Jeton d'accès personnel** (Jira → Profil → *Jetons d'accès personnels*). Il est gardé dans le navigateur (le temps de l'onglet, ou sur le poste si « Mémoriser » est coché) et **n'est jamais inclus dans l'export JSON**.
 - **Mode d'accès** :
   - **Proxy local** (recommandé) : un navigateur ne peut pas appeler Jira depuis une autre origine sans autorisation CORS. Le script `jira-proxy.mjs` (Node 18+, aucune dépendance) relaie uniquement les lectures nécessaires :

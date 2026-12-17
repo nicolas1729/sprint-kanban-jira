@@ -139,11 +139,10 @@ function Board() {
 
   // Jira : réglages de connexion et dernière interrogation.
   const [jiraSettings, setJiraSettings] = useState(loadSettings);
-  const [showSettings, setShowSettings] = useState(false);
   const [jiraSync, setJiraSync] = useState({ busy: false });
   const query = useCallback((keys) => fetchTickets(jiraSettings, keys), [jiraSettings]);
   const jira = useMemo(
-    () => ({ settings: jiraSettings, query, openSettings: () => setShowSettings(true) }),
+    () => ({ settings: jiraSettings, query }),
     [jiraSettings, query],
   );
 
@@ -277,14 +276,13 @@ function Board() {
   function saveJiraSettings(next) {
     saveSettings(next);
     setJiraSettings(next);
-    setShowSettings(false);
   }
 
   // Interroge Jira pour tous les tickets de toutes les features et met à jour leur état.
   async function refreshJira() {
     if (!api) return;
     if (!isConfigured(jiraSettings)) {
-      setShowSettings(true);
+      setTab('config');
       return;
     }
     const all = api.getCards().map(cleanCard);
@@ -373,6 +371,7 @@ function Board() {
           {[
             ['kanban', 'Kanban'],
             ['epics', `Epics (${epics.length})`],
+            ['config', 'Configuration'],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -419,7 +418,7 @@ function Board() {
             </span>
           )}
         </div>
-        <div className="app-legend" role="group" aria-label="Filtrer par type">
+        <div className="app-legend" role="group" aria-label="Filtrer par type" hidden={tab === 'config'}>
           <span className="app-legend-title">Filtrer :</span>
           {[...FEATURE_TYPES, NO_TYPE].map((t) => (
             <button
@@ -451,9 +450,9 @@ function Board() {
             <button
               type="button"
               className="app-jira-gear"
-              title="Connexion à Jira"
-              aria-label="Connexion à Jira"
-              onClick={() => setShowSettings(true)}
+              title="Configuration de Jira"
+              aria-label="Configuration de Jira"
+              onClick={() => setTab('config')}
             >
               ⚙
             </button>
@@ -488,6 +487,7 @@ function Board() {
           onAddFeature={addFeatureToEpic}
         />
       )}
+      {tab === 'config' && <JiraSettings settings={jiraSettings} onSave={saveJiraSettings} />}
       {api && (
         <Editor
           api={api}
@@ -498,9 +498,6 @@ function Board() {
           placement="modal"
           onSave={onEditorSave}
         />
-      )}
-      {showSettings && (
-        <JiraSettings settings={jiraSettings} onSave={saveJiraSettings} onClose={() => setShowSettings(false)} />
       )}
     </div>
     </JiraContext.Provider>

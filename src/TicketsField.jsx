@@ -8,7 +8,7 @@ import { TicketChip, TicketProgress } from './TicketChips.jsx';
 // Champ de l'éditeur de feature : liste des tickets Jira, ajout / retrait, vérification.
 export default function TicketsField({ value, onChange }) {
   const tickets = normalizeTickets(value);
-  const { settings, query, openSettings } = useJira();
+  const { settings, query } = useJira();
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -28,7 +28,7 @@ export default function TicketsField({ value, onChange }) {
 
   async function check() {
     if (!isConfigured(settings)) {
-      openSettings();
+      setMessage("Jira n'est pas configuré : renseignez son adresse dans l'onglet Configuration.");
       return;
     }
     setBusy(true);

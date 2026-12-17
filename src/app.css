@@ -730,3 +730,65 @@ a.tk-done.tk:hover {
 .dlg-spacer {
   flex: 1;
 }
+
+/* ---------- Page Configuration ---------- */
+.config {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 16px;
+}
+
+.config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px 24px;
+  border: 1px solid #e0e3eb;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  color: #1f2330;
+}
+
+.config-card header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.config-card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.config-badge {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #ffebe6;
+  color: #bf2600;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.config-badge.ok {
+  background: #e3fcef;
+  color: #006644;
+}
+
+.config-card input[type='url'],
+.config-card input[type='password'] {
+  padding: 7px 9px;
+  border: 1px solid #cdd1dc;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.config-saved {
+  align-self: center;
+  color: #2e7d32;
+  font-size: 13px;
+}
