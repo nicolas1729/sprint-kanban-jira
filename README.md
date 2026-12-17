@@ -49,6 +49,6 @@ npm run dev
 
 ## Déploiement sur GitHub Pages
 
-1. Pousser ce dossier sur la branche `main` d'un dépôt GitHub (ex. `sprint-kanban-jira`).
+1. Pousser ce dossier sur la branche `main` du dépôt GitHub (https://github.com/nicolas1729/sprint-kanban-jira).
 2. Dans *Settings → Pages*, choisir **Source : GitHub Actions**.
-3. Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque push.
+3. Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque push, sur https://nicolas1729.github.io/sprint-kanban-jira/.

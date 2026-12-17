@@ -24,7 +24,7 @@ const JIRA_TOKEN = process.env.JIRA_TOKEN || '';
 const PORT = Number(process.env.PORT) || 8787;
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
-  'https://nicolas-chevrier.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173'
+  'https://nicolas1729.github.io,https://nicolas-chevrier.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173'
 )
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
