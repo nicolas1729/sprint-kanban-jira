@@ -1,0 +1,54 @@
+# Sprint Kanban · Jira
+
+Version 2 de [Sprint Kanban](https://nicolas-chevrier.github.io/sprint-kanban/) : tableau kanban de features par sprint de 3 semaines (le sprint 7 commence le 19/10/2026), construit avec [SVAR React Kanban](https://svar.dev/react/kanban/), **avec suivi de tickets Jira par feature**.
+
+Chaque feature a : titre, type, epic, points de complexité, version de spec, version applicative, n° Jira, jours passés, et **une liste de tickets Jira** dont l'état (à faire / en cours / terminé / introuvable) est lu dans Jira via son API REST.
+
+## Tickets Jira
+
+- Dans l'éditeur d'une feature, champ **Tickets Jira** : saisir ou coller des clés (`PROJ-123, PROJ-124`) ou des URL Jira, puis **↻ Vérifier** pour lire leur état.
+- Dans l'en-tête, **↻ Statuts Jira** actualise les tickets de toutes les features.
+- Sur chaque carte : barre de progression (terminés / total) et une pastille par ticket, colorée selon la catégorie de statut Jira (gris = à faire, bleu = en cours, vert barré = terminé, rouge = introuvable, pointillé = jamais vérifié). Un clic ouvre le ticket dans Jira.
+- La vue **Epics** affiche aussi les tickets et leur avancement.
+
+### Connexion (Jira Server / Data Center)
+
+Bouton **⚙** à côté de *Statuts Jira* :
+
+- **URL de Jira** (ex. `https://jira.mon-entreprise.fr`).
+- **Jeton d'accès personnel** (Jira → Profil → *Jetons d'accès personnels*). Il est gardé dans le navigateur (le temps de l'onglet, ou sur le poste si « Mémoriser » est coché) et **n'est jamais inclus dans l'export JSON**.
+- **Mode d'accès** :
+  - **Proxy local** (recommandé) : un navigateur ne peut pas appeler Jira depuis une autre origine sans autorisation CORS. Le script `jira-proxy.mjs` (Node 18+, aucune dépendance) relaie uniquement les lectures nécessaires :
+
+    ```bash
+    npm run proxy -- https://jira.mon-entreprise.fr
+    ```
+
+    Il écoute sur `http://127.0.0.1:8787`, n'accepte que les requêtes `GET` de recherche / lecture de ticket, et seulement depuis les origines autorisées (`ALLOWED_ORIGINS`, par défaut GitHub Pages et le serveur de dev). Variables facultatives : `JIRA_TOKEN` (le proxy porte le jeton à la place du navigateur), `PORT`, `NODE_EXTRA_CA_CERTS` (certificat d'une autorité interne).
+  - **Direct** : possible si l'administrateur Jira ajoute l'origine de l'application à la liste blanche CORS de Jira. L'origine de Jira doit aussi être autorisée par la CSP de la page : définir la variable de dépôt GitHub `JIRA_ORIGINS` (ex. `https://jira.mon-entreprise.fr`), lue au build sous le nom `VITE_JIRA_ORIGINS`.
+
+Requêtes utilisées : `GET /rest/api/2/search?jql=key in (…)` (par lots de 50, `validateQuery=warn`), `GET /rest/api/2/issue/{clé}` en repli, `GET /rest/api/2/myself` pour le test de connexion.
+
+## Compatibilité avec la version 1
+
+- Un fichier JSON exporté par la v1 s'importe tel quel (les features démarrent sans tickets).
+- Au premier lancement, si l'application ne trouve pas ses propres données, elle reprend celles de la v1 présentes dans le navigateur (même origine GitHub Pages) sans les modifier.
+- Les fichiers exportés par la v2 portent `"version": 2` et un tableau `tickets` par feature ; la v1 sait les relire (elle ignore simplement les tickets).
+
+## Confidentialité
+
+- Les données sont stockées uniquement dans le `localStorage` du navigateur ; export / import en fichier JSON local.
+- La version publiée embarque une Content-Security-Policy : la page ne peut se connecter qu'au proxy local (`127.0.0.1` / `localhost`) et, si configuré au build, à l'origine Jira déclarée. Toutes les ressources (JS, CSS) sont servies depuis le site lui-même.
+
+## Développement
+
+```bash
+npm install
+npm run dev
+```
+
+## Déploiement sur GitHub Pages
+
+1. Pousser ce dossier sur la branche `main` d'un dépôt GitHub (ex. `sprint-kanban-jira`).
+2. Dans *Settings → Pages*, choisir **Source : GitHub Actions**.
+3. Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque push.
