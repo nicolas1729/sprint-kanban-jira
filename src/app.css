@@ -220,6 +220,10 @@ body {
   font-size: 11px;
 }
 
+.feature-meta:empty {
+  display: none;
+}
+
 .feature-meta b {
   font-weight: 500;
   color: #5f6577;

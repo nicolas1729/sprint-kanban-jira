@@ -1,5 +1,6 @@
 import { featureType } from './types.js';
 import { useEpicName } from './epics.js';
+import { toNumber } from './storage.js';
 import TicketChips, { TicketProgress } from './TicketChips.jsx';
 
 export default function FeatureCard({ card }) {
@@ -19,17 +20,24 @@ export default function FeatureCard({ card }) {
           ◆ {epic}
         </div>
       )}
+      {/* Seules les informations renseignées sont affichées. */}
       <div className="feature-meta">
-        <span className="feature-jira">{card.jira || 'Sans Jira'}</span>
-        <span title="Version de spec">
-          <b>Spec</b> {card.specVersion || '—'}
-        </span>
-        <span title="Version applicative">
-          <b>App</b> {card.appVersion || '—'}
-        </span>
-        <span title="Jours passés">
-          <b>Jours</b> {card.daysSpent ?? 0}
-        </span>
+        {card.jira && <span className="feature-jira">{card.jira}</span>}
+        {card.specVersion && (
+          <span title="Version de spec">
+            <b>Spec</b> {card.specVersion}
+          </span>
+        )}
+        {card.appVersion && (
+          <span title="Version applicative">
+            <b>App</b> {card.appVersion}
+          </span>
+        )}
+        {toNumber(card.daysSpent) > 0 && (
+          <span title="Jours passés">
+            <b>Jours</b> {card.daysSpent}
+          </span>
+        )}
         <TicketProgress tickets={card.tickets} />
       </div>
       <TicketChips tickets={card.tickets} showStatus />
