@@ -1214,3 +1214,52 @@ a.tk-done.tk:hover {
 .tk-done .tk-key {
   text-decoration: line-through;
 }
+
+/* ---------- Mode « favori » ---------- */
+.bridge-box {
+  margin-left: 24px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.bridge-box ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.bridge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.bridge-link {
+  padding: 6px 12px;
+  border: 1px dashed #3367d6;
+  border-radius: 4px;
+  background: #fff;
+  color: #3367d6;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: grab;
+}
+
+.bridge-note {
+  margin: 8px 0 0;
+  color: #8a4b00;
+}
+
+.bridge-state {
+  margin: 8px 0 2px;
+  color: #5f6577;
+  font-weight: 600;
+}
+
+.bridge-state.ok {
+  color: #006644;
+}

@@ -31,7 +31,8 @@ Onglet **Configuration** (aussi accessible par le bouton **⚙** à côté de *S
 - **Adresse de Jira** (ex. `https://jira.mon-entreprise.fr`), obligatoire.
 - **Jeton d'accès personnel** (Jira → Profil → *Jetons d'accès personnels*). Il est gardé dans le navigateur (le temps de l'onglet, ou sur le poste si « Mémoriser » est coché) et **n'est jamais inclus dans l'export JSON**.
 - **Mode d'accès** :
-  - **Proxy local** (recommandé) : un navigateur ne peut pas appeler Jira depuis une autre origine sans autorisation CORS. Le script `jira-proxy.mjs` (Node 18+, aucune dépendance) relaie uniquement les lectures nécessaires :
+  - **Favori dans l'onglet Jira** : pour un poste où rien ne peut être installé, sans proxy, sans CORS et sans jeton. Glisser une fois le bouton « Connecter Sprint Kanban » dans la barre de favoris, ouvrir Jira avec **Relier Jira**, puis cliquer sur le favori dans cet onglet et le garder ouvert. Le favori lit Jira avec la session de l'utilisateur et répond à l'application par `postMessage` ; il n'accepte que les messages de l'application et les lectures listées plus bas. À recliquer si l'onglet Jira est rechargé ; à réinstaller si l'adresse de Jira ou de l'application change. Ne fonctionne pas si Jira coupe le lien entre onglets (`Cross-Origin-Opener-Policy`) ou si le navigateur bloque les favoris `javascript:`.
+  - **Proxy local** : un navigateur ne peut pas appeler Jira depuis une autre origine sans autorisation CORS. Le script `jira-proxy.mjs` (Node 18+, aucune dépendance) relaie uniquement les lectures nécessaires :
 
     ```bash
     npm run proxy -- https://jira.mon-entreprise.fr
@@ -53,7 +54,7 @@ Requêtes utilisées (lecture seule) : `GET /rest/api/2/search?jql=key in (…)&
 ## Confidentialité
 
 - Les données sont stockées uniquement dans le `localStorage` du navigateur ; export / import en fichier JSON local.
-- La version publiée embarque une Content-Security-Policy : la page ne peut se connecter qu'au proxy local (`127.0.0.1` / `localhost`) et, si configuré au build, à l'origine Jira déclarée. Toutes les ressources (JS, CSS) sont servies depuis le site lui-même.
+- La version publiée embarque une Content-Security-Policy : la page ne peut se connecter qu'au proxy local (`127.0.0.1` / `localhost`) et, si configuré au build, à l'origine Jira déclarée. En mode favori, elle échange seulement avec l'onglet Jira relié. Toutes les ressources (JS, CSS) sont servies depuis le site lui-même.
 
 ## Développement
 

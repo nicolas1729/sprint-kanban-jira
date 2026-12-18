@@ -10,6 +10,7 @@ import ChartsView from './ChartsView.jsx';
 import JiraSettings from './JiraSettings.jsx';
 import TicketDetail from './TicketDetail.jsx';
 import TicketsField from './TicketsField.jsx';
+import { openBridgeTab, useBridgeConnected } from './bridge.js';
 import { JiraContext, fetchTickets, forgetDetectedFields, isConfigured, loadSettings, saveSettings } from './jira.js';
 import { applyResults, normalizeTickets, sameTickets, ticketPoints, ticketProgress } from './tickets.js';
 import { EpicsContext } from './epics.js';
@@ -143,6 +144,8 @@ function Board() {
   const [jiraSettings, setJiraSettings] = useState(loadSettings);
   const [jiraSync, setJiraSync] = useState({ busy: false });
   const [openedTicket, setOpenedTicket] = useState(null);
+  const bridgeConnected = useBridgeConnected(jiraSettings.baseUrl);
+  const needsBridge = jiraSettings.mode === 'bridge' && isConfigured(jiraSettings) && !bridgeConnected;
   const query = useCallback((keys) => fetchTickets(jiraSettings, keys), [jiraSettings]);
   const jira = useMemo(
     () => ({ settings: jiraSettings, query, openTicket: setOpenedTicket }),
@@ -454,9 +457,18 @@ function Board() {
             + Feature
           </Button>
           <div className="app-jira">
-            <Button onClick={refreshJira} disabled={jiraSync.busy || !api}>
-              {jiraSync.busy ? `Jira ${jiraSync.done}/${jiraSync.total}…` : '↻ Statuts Jira'}
-            </Button>
+            {needsBridge && !jiraSync.busy ? (
+              <Button
+                title="Ouvre Jira dans un onglet ; cliquez-y ensuite sur le favori « Connecter Sprint Kanban »"
+                onClick={() => openBridgeTab(jiraSettings.baseUrl) || setTab('config')}
+              >
+                Relier Jira ↗
+              </Button>
+            ) : (
+              <Button onClick={refreshJira} disabled={jiraSync.busy || !api}>
+                {jiraSync.busy ? `Jira ${jiraSync.done}/${jiraSync.total}…` : '↻ Statuts Jira'}
+              </Button>
+            )}
             <button
               type="button"
               className="app-jira-gear"

@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
 
+import { bridgeGet } from './bridge.js';
+
 // Connexion à Jira Server / Data Center (API REST v2).
 // Les réglages restent dans le navigateur ; le jeton n'est jamais exporté dans le JSON.
 
@@ -10,7 +12,7 @@ export const DEFAULT_PROXY = 'http://127.0.0.1:8787';
 
 export const DEFAULT_SETTINGS = {
   baseUrl: '', // https://jira.mon-entreprise.fr (sert aussi aux liens « browse »)
-  mode: 'proxy', // 'proxy' (proxy local fourni) ou 'direct' (CORS autorisé côté Jira)
+  mode: 'proxy', // 'proxy' (proxy local fourni), 'bridge' (favori dans un onglet Jira) ou 'direct' (CORS autorisé)
   proxyUrl: DEFAULT_PROXY,
   token: '', // jeton d'accès personnel (PAT) ; vide si le proxy fournit le sien
   rememberToken: false,
@@ -73,7 +75,20 @@ function apiBase(s) {
 
 export class JiraError extends Error {}
 
-async function get(s, path) {
+// Lecture par l'onglet Jira relié (mode favori) : la session Jira du navigateur sert d'authentification.
+async function getByBridge(s, path) {
+  let res;
+  try {
+    res = await bridgeGet(s.baseUrl, path);
+  } catch (e) {
+    throw new JiraError(e.message);
+  }
+  if (res.status === 0) throw new JiraError("Jira injoignable depuis son onglet : rechargez-le, puis recliquez sur le favori.");
+  if (res.status === 401) throw new JiraError("Session Jira expirée : reconnectez-vous dans l'onglet Jira, puis recliquez sur le favori.");
+  return res;
+}
+
+async function getByFetch(s, path) {
   const headers = { Accept: 'application/json' };
   if (s.token) headers.Authorization = `Bearer ${s.token.trim()}`;
   let res;
@@ -87,17 +102,22 @@ async function get(s, path) {
     );
   }
   if (res.status === 401) throw new JiraError('Authentification refusée : vérifiez le jeton.');
-  if (res.status === 403) throw new JiraError('Accès refusé par Jira (403).');
   let body = null;
   try {
     body = await res.json();
   } catch {
     // réponse non JSON
   }
-  if (!res.ok) {
-    const msg = body?.errorMessages?.join(' ') || body?.error || `HTTP ${res.status}`;
+  return { status: res.status, body };
+}
+
+async function get(s, path) {
+  const { status, body } = await (s.mode === 'bridge' ? getByBridge(s, path) : getByFetch(s, path));
+  if (status === 403) throw new JiraError('Accès refusé par Jira (403).');
+  if (status < 200 || status >= 300) {
+    const msg = body?.errorMessages?.join(' ') || body?.error || `HTTP ${status}`;
     const err = new JiraError(msg);
-    err.status = res.status;
+    err.status = status;
     throw err;
   }
   return body;
