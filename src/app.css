@@ -295,6 +295,11 @@ body {
   font-size: 13px;
 }
 
+.epics > * {
+  /* Garde la hauteur de chaque section : c'est la page qui défile. */
+  flex-shrink: 0;
+}
+
 .epic {
   background: #fff;
   border: 1px solid #e0e3eb;
