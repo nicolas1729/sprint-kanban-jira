@@ -53,10 +53,10 @@ const getEditorItems = (epics) => [
     label: 'Type',
     options: FEATURE_TYPES.map(({ id, label }) => ({ id, label })),
   },
+  { comp: 'jira-tickets', key: 'tickets', label: 'Tickets Jira' },
   { comp: 'text', key: 'points', label: 'Points de complexité' },
   { comp: 'text', key: 'specVersion', label: 'Version de spec' },
   { comp: 'text', key: 'appVersion', label: 'Version applicative' },
-  { comp: 'jira-tickets', key: 'tickets', label: 'Tickets Jira' },
   {
     comp: 'richselect',
     key: 'epic',
