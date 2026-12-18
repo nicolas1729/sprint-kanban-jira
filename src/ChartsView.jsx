@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
 
 import BurnupChart, { SERIES } from './BurnupChart.jsx';
-import { burnup } from './burnup.js';
+import { burnup, chartStatuses, isChartDone } from './burnup.js';
 import { FEATURE_TYPES, NO_TYPE } from './types.js';
-import { ticketProgress } from './tickets.js';
 
 const ALL = { id: '*', label: 'Tous les types', color: '#3a3f4d' };
+
+function doneTickets(cards) {
+  const tickets = cards.flatMap((c) => c.tickets ?? []);
+  return { done: tickets.filter(isChartDone).length, total: tickets.length };
+}
 
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '—');
 
@@ -34,7 +38,7 @@ function Legend() {
 }
 
 function Panel({ type, data, current, cards, wide }) {
-  const tk = ticketProgress(cards.flatMap((c) => c.tickets ?? []));
+  const tk = doneTickets(cards);
   return (
     <section className={`chart-panel ${wide ? 'wide' : ''}`}>
       <header>
@@ -63,6 +67,7 @@ export default function ChartsView({ cards, range, current }) {
   }, [cards, range, current]);
 
   const all = groups[0].data;
+  const statuses = useMemo(() => chartStatuses(cards), [cards]);
 
   return (
     <div className="charts">
@@ -73,11 +78,18 @@ export default function ChartsView({ cards, range, current }) {
       <p className="charts-help">
         <b>Périmètre</b> : total des points des features, backlog compris. <b>Planifié</b> : points cumulés des
         features placées dans les sprints. <b>Réalisé</b> : points des features dont tous les tickets Jira sont
-        terminés, comptés au sprint où le dernier ticket a été résolu.
+        terminés, c'est-à-dire en revue de code ou à une étape suivante, comptés au sprint où le dernier ticket a été
+        résolu.
         {all.withoutTickets > 0 && ` ${all.withoutTickets} feature(s) sans ticket Jira ne peuvent pas être comptées comme réalisées.`}
         {all.estimated > 0 &&
-          ` Pour ${all.estimated} feature(s), la date de résolution est inconnue : actualisez les statuts Jira pour la récupérer (en attendant, le sprint planifié est utilisé).`}
+          ` ${all.estimated} feature(s) terminée(s) ont un ticket sans date de résolution dans Jira : elles sont comptées à leur sprint planifié.`}
       </p>
+      {(statuses.done.length > 0 || statuses.open.length > 0) && (
+        <p className="charts-help">
+          <b>Statuts comptés comme terminés</b> : {statuses.done.join(', ') || 'aucun'}. <b>Non terminés</b> :{' '}
+          {statuses.open.join(', ') || 'aucun'}.
+        </p>
+      )}
 
       {!cards.length ? (
         <p className="epic-empty">Aucune feature à afficher.</p>
@@ -108,7 +120,7 @@ export default function ChartsView({ cards, range, current }) {
           <tbody>
             {groups.map((g) => {
               const last = g.data.points[g.data.points.length - 1];
-              const tk = ticketProgress(g.cards.flatMap((c) => c.tickets ?? []));
+              const tk = doneTickets(g.cards);
               return (
                 <tr key={g.type.id} className={g.type === ALL ? 'charts-total' : ''}>
                   <td>

@@ -22,7 +22,7 @@ L'onglet **Graphiques** présente un **burn-up** global puis un par type de feat
 
 - **Périmètre** : total des points des features du type, backlog compris (valeur actuelle : l'application ne garde pas d'historique).
 - **Planifié** : points cumulés des features placées dans un sprint ≤ n.
-- **Réalisé** : points cumulés des features dont tous les tickets Jira sont terminés, comptés au sprint où le dernier ticket a été résolu (champ Jira `resolutiondate`). Une feature sans ticket n'est jamais comptée comme réalisée ; si la date de résolution est inconnue (tickets vérifiés avant cette version), le sprint planifié est utilisé jusqu'à la prochaine actualisation.
+- **Réalisé** : points cumulés des features dont tous les tickets Jira sont terminés, comptés au sprint où le dernier ticket a été résolu (champ Jira `resolutiondate`). Ici, un ticket compte comme terminé **dès la revue de code** : cette étape et les suivantes (test, recette, validation, livraison…) sont reconnues au nom du statut (`isChartDone` dans `src/burnup.js`), et la page liste les statuts comptés ou non. Les cartes du Kanban gardent la catégorie de Jira. Une feature sans ticket n'est jamais comptée comme réalisée ; si un ticket n'a pas de date de résolution, le sprint planifié est utilisé.
 
 ### Connexion (Jira Server / Data Center)
 

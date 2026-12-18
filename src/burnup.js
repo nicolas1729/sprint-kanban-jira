@@ -5,22 +5,52 @@ import { toNumber } from './storage.js';
 //
 // - Périmètre : total des points des features (backlog compris), à date.
 // - Planifié  : points cumulés des features placées dans un sprint ≤ n.
-// - Réalisé   : points cumulés des features dont tous les tickets Jira sont terminés,
-//               rattachées au sprint où le dernier ticket a été résolu.
+// - Réalisé   : points cumulés des features dont tous les tickets Jira sont terminés
+//               (revue de code ou étape suivante), rattachées au sprint où le dernier
+//               ticket a été résolu, ou à leur sprint planifié si cette date manque.
 //
 // L'application ne conserve pas d'historique : le périmètre est celui d'aujourd'hui.
+
+// Jira ne fournit pas l'ordre du workflow : la revue de code et les étapes qui la suivent
+// sont reconnues au nom du statut (comparé en minuscules et sans accents).
+const FROM_REVIEW =
+  /\b(revue|review|reviewing|relecture|merge|merged|test|tests|tester|teste|testing|tested|qa|recette|uat|validation|valider|valide|validated|homologation|integration|pre-?prod|staging|livrer|livre|livraison|deployer|deploye|deploiement|deploy|deployed|deployment|release|released|production|mep)\b/;
+// Revues d'un autre objet que le code, et retours en développement.
+const NOT_FROM_REVIEW = /\b(specs?|specifications?|design|conception|unitaires?|unit|retour|refuse|refusee|rejete|rejetee|rejected|failed|ko|corriger|changes)\b/;
+
+// Dans les graphiques, un ticket compte comme terminé dès la revue de code.
+export function isChartDone(t) {
+  if (t.error) return false;
+  if (t.category === 'done') return true;
+  if (t.category === 'new') return false;
+  const name = String(t.status ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return FROM_REVIEW.test(name) && !NOT_FROM_REVIEW.test(name);
+}
+
+// Statuts rencontrés dans les tickets, répartis entre terminés et non terminés.
+export function chartStatuses(cards) {
+  const done = new Set();
+  const open = new Set();
+  for (const t of cards.flatMap((c) => c.tickets ?? [])) {
+    if (t.status && !t.error) (isChartDone(t) ? done : open).add(t.status);
+  }
+  const sorted = (set) => [...set].sort((a, b) => a.localeCompare(b, 'fr'));
+  return { done: sorted(done), open: sorted(open) };
+}
 
 // Sprint où la feature a été terminée, ou null si elle ne l'est pas (ou n'a pas de ticket).
 export function doneSprint(card, current) {
   const tickets = card.tickets ?? [];
-  if (!tickets.length || tickets.some((t) => t.error || t.category !== 'done')) return null;
-  const dates = tickets.map((t) => t.resolvedAt).filter(Boolean);
-  if (dates.length === tickets.length) {
-    const last = dates.map((d) => new Date(d)).reduce((a, b) => (a > b ? a : b));
-    if (!Number.isNaN(last.getTime())) return { sprint: sprintAt(last), estimated: false };
-  }
-  // Date de résolution inconnue (tickets vérifiés avant son ajout) : sprint planifié de la feature.
-  return { sprint: Math.min(sprintOf(card.column) ?? current, current), estimated: true };
+  if (!tickets.length || !tickets.every(isChartDone)) return null;
+  const dates = tickets.map((t) => new Date(t.resolvedAt ?? NaN)).filter((d) => !Number.isNaN(d.getTime()));
+  const last = dates.length ? sprintAt(new Date(Math.max(...dates))) : -Infinity;
+  if (dates.length === tickets.length) return { sprint: last, estimated: false };
+  // Date inconnue (ticket pas encore résolu dans Jira) : sprint planifié de la feature,
+  // sans remonter avant le dernier ticket résolu.
+  return { sprint: Math.max(Math.min(sprintOf(card.column) ?? current, current), last), estimated: true };
 }
 
 export function burnup(cards, range, current) {
